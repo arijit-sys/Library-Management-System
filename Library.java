@@ -14,12 +14,14 @@ public class Library {
     private ArrayList<Member> members;
     private ArrayList<Loan> loans;
 
-    private void saveBooks() {
-    try {
-        BufferedWriter writer =
-            new BufferedWriter(new FileWriter("books.txt"));
+    
+private void saveBooks() {
+
+    try (BufferedWriter writer =
+            new BufferedWriter(new FileWriter("books.txt"))) {
 
         for (Book book : books) {
+
             writer.write(
                 book.getBookId() + "|" +
                 book.getTitle() + "|" +
@@ -30,13 +32,13 @@ public class Library {
             writer.newLine();
         }
 
-        writer.close();
         System.out.println("Books saved successfully!");
 
     } catch (IOException e) {
-        System.out.println("Error saving books!");
+        System.out.println("Error saving books: " + e.getMessage());
     }
 }
+
 
     // Constructor
     public Library() {
@@ -138,12 +140,14 @@ public class Library {
         System.out.println("Book issued successfully!");
     }
     //Save members
-    private void saveMembers() {
-    try {
-        BufferedWriter writer =
-            new BufferedWriter(new FileWriter("members.txt"));
+    
+private void saveMembers() {
+
+    try (BufferedWriter writer =
+            new BufferedWriter(new FileWriter("members.txt"))) {
 
         for (Member member : members) {
+
             writer.write(
                 member.getMemberId() + "|" +
                 member.getName()
@@ -152,13 +156,13 @@ public class Library {
             writer.newLine();
         }
 
-        writer.close();
         System.out.println("Members saved successfully!");
 
     } catch (IOException e) {
-        System.out.println("Error saving members!");
+        System.out.println("Error saving members: " + e.getMessage());
     }
 }
+
 // Load Members
 
 private void loadMembers() {
