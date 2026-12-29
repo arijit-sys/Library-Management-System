@@ -47,10 +47,6 @@ public class Library {
     loadBooks();
     loadMembers();
     loadLoans();
-
-    System.out.println("Books loaded: " + books.size());
-    System.out.println("Members loaded: " + members.size());
-    System.out.println("Loans loaded: " + loans.size());
 }
     // Add a book
     
@@ -164,37 +160,46 @@ public class Library {
     }
 }
 // Load Members
+
 private void loadMembers() {
+
     File file = new File("members.txt");
 
     if (!file.exists()) {
         return;
     }
 
-    try {
-        BufferedReader reader =
-            new BufferedReader(new FileReader(file));
+    try (BufferedReader reader =
+            new BufferedReader(new FileReader(file))) {
 
         String line;
 
         while ((line = reader.readLine()) != null) {
 
-            String[] data = line.split("\\|");
+            try {
+                String[] data = line.split("\\|", -1);
 
-            int id = Integer.parseInt(data[0]);
-            String name = data[1];
+                if (data.length != 2) {
+                    System.out.println("Skipping invalid member record.");
+                    continue;
+                }
 
-            Member member = new Member(id, name);
+                int id = Integer.parseInt(data[0]);
+                String name = data[1];
 
-            members.add(member);
+                Member member = new Member(id, name);
+                members.add(member);
+
+            } catch (NumberFormatException e) {
+                System.out.println("Skipping member with invalid ID.");
+            }
         }
 
-        reader.close();
-
     } catch (IOException e) {
-        System.out.println("Error loading members!");
+        System.out.println("Error loading members: " + e.getMessage());
     }
 }
+
 
     // Return a book
     public void returnBook(int bookId, int memberId) {
@@ -232,43 +237,53 @@ private void loadMembers() {
     }
 
     //Load Books
-    private void loadBooks() {
+    
+private void loadBooks() {
+
     File file = new File("books.txt");
 
     if (!file.exists()) {
         return;
     }
 
-    try {
-        BufferedReader reader =
-            new BufferedReader(new FileReader(file));
+    try (BufferedReader reader =
+            new BufferedReader(new FileReader(file))) {
 
         String line;
 
         while ((line = reader.readLine()) != null) {
 
-            String[] data = line.split("\\|");
+            try {
+                String[] data = line.split("\\|", -1);
 
-            int id = Integer.parseInt(data[0]);
-            String title = data[1];
-            String author = data[2];
-            boolean available = Boolean.parseBoolean(data[3]);
+                if (data.length != 4) {
+                    System.out.println("Skipping invalid book record.");
+                    continue;
+                }
 
-            Book book = new Book(id, title, author);
+                int id = Integer.parseInt(data[0]);
+                String title = data[1];
+                String author = data[2];
+                boolean available = Boolean.parseBoolean(data[3]);
 
-            if (!available) {
-                book.issueBook();
+                Book book = new Book(id, title, author);
+
+                if (!available) {
+                    book.issueBook();
+                }
+
+                books.add(book);
+
+            } catch (NumberFormatException e) {
+                System.out.println("Skipping book with invalid ID.");
             }
-
-            books.add(book);
         }
 
-        reader.close();
-
     } catch (IOException e) {
-        System.out.println("Error loading books!");
+        System.out.println("Error loading books: " + e.getMessage());
     }
 }
+
 
     // Display all members
     public void displayMembers() {
@@ -311,58 +326,71 @@ private void loadMembers() {
 }
 
 // Load Loans
+
 private void loadLoans() {
+
     File file = new File("loans.txt");
 
     if (!file.exists()) {
         return;
     }
 
-    try {
-        BufferedReader reader =
-            new BufferedReader(new FileReader(file));
+    try (BufferedReader reader =
+            new BufferedReader(new FileReader(file))) {
 
         String line;
 
         while ((line = reader.readLine()) != null) {
 
-            String[] data = line.split("\\|", -1);
+            try {
+                String[] data = line.split("\\|", -1);
 
-            int bookId = Integer.parseInt(data[0]);
-            int memberId = Integer.parseInt(data[1]);
-
-            LocalDate issueDate = LocalDate.parse(data[2]);
-
-            LocalDate returnDate = null;
-
-            if (!data[3].isEmpty()) {
-                returnDate = LocalDate.parse(data[3]);
-            }
-
-            Book book = findBook(bookId);
-            Member member = findMember(memberId);
-
-            if (book != null && member != null) {
-
-                Loan loan = new Loan(
-                    book, member, issueDate, returnDate
-                );
-
-                loans.add(loan);
-
-                if (!loan.isReturned()) {
-                    book.issueBook();
-                    member.borrowBook(book);
+                if (data.length != 4) {
+                    System.out.println("Skipping invalid loan record.");
+                    continue;
                 }
+
+                int bookId = Integer.parseInt(data[0]);
+                int memberId = Integer.parseInt(data[1]);
+
+                LocalDate issueDate = LocalDate.parse(data[2]);
+
+                LocalDate returnDate = null;
+
+                if (!data[3].isEmpty()) {
+                    returnDate = LocalDate.parse(data[3]);
+                }
+
+                Book book = findBook(bookId);
+                Member member = findMember(memberId);
+
+                if (book != null && member != null) {
+
+                    Loan loan = new Loan(book, member, issueDate, returnDate);
+                    loans.add(loan);
+
+                    if (!loan.isReturned()) {
+                        book.issueBook();
+                        member.borrowBook(book);
+                    }
+
+                } else {
+                    System.out.println("Skipping loan with missing book or member.");
+                }
+
+            } catch (NumberFormatException |
+                     java.time.format.DateTimeParseException e) {
+
+                System.out.println("Skipping invalid loan record.");
             }
         }
 
-        reader.close();
-
-    } catch (IOException | NumberFormatException e) {
-        System.out.println("Error loading loan records!");
+    } catch (IOException e) {
+        System.out.println("Error loading loans: " + e.getMessage());
     }
 }
+
+
 
     // Display loan records
     public void displayLoans() {
