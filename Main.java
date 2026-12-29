@@ -23,8 +23,7 @@ public class Main {
             System.out.println("8. Exit");
 
             System.out.print("Enter your choice: ");
-            choice = sc.nextInt();
-            sc.nextLine();
+            choice = readInt(sc);
 
             switch (choice) {
 
@@ -99,4 +98,17 @@ public class Main {
 
         sc.close();
     }
+    public static int readInt(Scanner sc) {
+
+    while (!sc.hasNextInt()) {
+        System.out.println("Invalid input! Please enter a number.");
+        sc.nextLine();
+        System.out.print("Enter again: ");
+    }
+
+    int number = sc.nextInt();
+    sc.nextLine();
+
+    return number;
+}
 }
